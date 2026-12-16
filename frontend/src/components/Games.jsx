@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { CalendarDays } from 'lucide-react'
 import { countdown } from '../utils/club'
 
 export default function Games({ games, admin, now, submit, pending }) {
@@ -8,7 +10,11 @@ export default function Games({ games, admin, now, submit, pending }) {
     <section className="panel" id="games">
       <h2>{admin ? 'Сессии и брони' : 'Мои брони'}</h2>
       {!games.length && (
-        <p className="muted">Нет активных игр и броней. Выберите компьютер на карте зала.</p>
+        <div className="empty">
+          <CalendarDays />
+          <p>Нет активных игр и броней</p>
+          <Link to="/">Выбрать компьютер →</Link>
+        </div>
       )}
       {games.map((g) => (
         <article key={g.id}>

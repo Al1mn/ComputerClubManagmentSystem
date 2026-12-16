@@ -1,3 +1,4 @@
+import { Mail, LockKeyhole, UserRound, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { post } from '../api/client'
 
@@ -28,12 +29,22 @@ export default function AuthPage() {
 
   return (
     <div className="auth">
-      <main className="panel">
+      <div className="auth-art" aria-hidden="true">
+        <div className="brand">
+          <img src="/logo.svg" alt="" />
+          CyberCore
+        </div>
+        <div className="art-caption">Игровой клуб</div>
+      </div>
+      <main>
         <div className="brand">
           <img src="/logo.svg" alt="" />
           CyberCore
         </div>
         <h1>{signup ? 'Регистрация' : 'Вход в клуб'}</h1>
+        <p className="muted">
+          {signup ? 'Создайте аккаунт для бронирования ПК.' : 'Войдите, чтобы выбрать компьютер.'}
+        </p>
         {error && (
           <p role="alert" className="error">
             {error}
@@ -46,36 +57,58 @@ export default function AuthPage() {
           {signup && (
             <label>
               Имя
-              <input name="name" autoComplete="name" maxLength={60} required />
+              <span className="entry">
+                <UserRound />
+                <input
+                  placeholder="Ваше имя"
+                  name="name"
+                  autoComplete="name"
+                  maxLength={60}
+                  required
+                />
+              </span>
             </label>
           )}
           <label>
             Электронная почта
-            <input
-              type="email"
-              name={signup ? 'email' : 'username'}
-              maxLength={254}
-              autoComplete="username"
-              required
-            />
+            <span className="entry">
+              <Mail />
+              <input
+                placeholder="player@example.com"
+                type="email"
+                name={signup ? 'email' : 'username'}
+                maxLength={254}
+                autoComplete="username"
+                required
+              />
+            </span>
           </label>
           <label>
             Пароль
-            <input
-              type="password"
-              name="password"
-              minLength={8}
-              maxLength={72}
-              autoComplete={signup ? 'new-password' : 'current-password'}
-              required
-            />
+            <span className="entry">
+              <LockKeyhole />
+              <input
+                placeholder={signup ? 'От 8 символов' : 'Введите пароль'}
+                type="password"
+                name="password"
+                minLength={8}
+                maxLength={72}
+                autoComplete={signup ? 'new-password' : 'current-password'}
+                required
+              />
+            </span>
           </label>
-          <button disabled={pending}>{signup ? 'Создать аккаунт' : 'Войти'}</button>
+          <button disabled={pending}>
+            {signup ? 'Создать аккаунт' : 'Войти'}
+            <ArrowRight size={18} />
+          </button>
         </form>
         {signup ? (
           <a href="/login">Уже есть аккаунт? Войти</a>
         ) : (
-          <a href="/register">Создать аккаунт</a>
+          <div className="muted">
+            Впервые здесь? <a href="/register">Создать аккаунт</a>
+          </div>
         )}
       </main>
     </div>

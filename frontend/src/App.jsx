@@ -12,7 +12,6 @@ export default function App() {
         if (!data.user && !['/login', '/register'].includes(location.pathname)) {
           history.replaceState(null, '', '/login')
         }
-        if (data.user && location.pathname !== '/') history.replaceState(null, '', '/')
         setSession(data)
       })
       .catch((err) => setError(err.message))

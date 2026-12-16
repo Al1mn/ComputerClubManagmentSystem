@@ -1,105 +1,318 @@
-@media (max-width: 1080px) {
-  .layout {
-    gap: 18px;
+@media (max-width: 1320px) {
+  .bar {
+    gap: 10px;
   }
+  nav {
+    margin-left: 4px;
+  }
+  nav a {
+    padding: 10px;
+  }
+  .account div {
+    display: none;
+  }
+  .grid {
+    gap: 12px;
+  }
+  .pc {
+    padding: 18px 14px;
+    gap: 13px;
+  }
+  .machine {
+    zoom: 0.85;
+  }
+}
+@media (max-width: 1020px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .pc {
-    padding: 14px;
+  .bar {
+    min-height: 70px;
   }
-  .bar,
-  nav {
-    gap: 14px;
+  .bar .brand {
+    font-size: 18px;
   }
-  nav {
-    padding: 0;
+  .bar .brand img {
+    width: 27px;
   }
-}
-@media (max-width: 850px) {
-  .layout {
-    display: block;
+  nav a {
+    gap: 5px;
+    padding: 9px 7px;
   }
-  .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  aside {
-    grid-template-columns: 1fr 1fr;
-  }
-  .profile {
+  .account {
     display: none;
   }
-  .bar {
-    justify-content: space-between;
-    flex-wrap: wrap;
-    padding: 14px 0;
+  .scene {
+    padding: 28px;
+    min-height: 186px;
   }
-  .heading {
-    padding: 22px 0;
+  .scene:before {
+    left: 20%;
   }
-  .filters {
-    gap: 6px;
+  .scene:after {
+    background: linear-gradient(95deg, #201943 22%, #25194cd9 38%, transparent 72%);
+  }
+  .scene p {
+    max-width: 300px;
+  }
+  .auth-art {
+    padding: 36px;
+  }
+  .auth main {
+    width: 50%;
+    padding: 32px 5vw;
   }
 }
-@media (max-width: 710px) {
+@media (max-width: 980px) {
+  nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #161621;
+    z-index: 2;
+    gap: 2px;
+    justify-content: space-evenly;
+    margin: 0;
+    border-top: 1px solid #302f41;
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+  }
+  nav a {
+    flex: 1;
+    flex-direction: column;
+    font-size: 12px;
+    padding: 8px 2px;
+    position: relative;
+  }
+  nav a b {
+    position: absolute;
+    top: 0;
+    left: 55%;
+  }
+  .bar .brand {
+    margin-right: auto;
+  }
+  .wrap {
+    padding: 24px 0 calc(108px + env(safe-area-inset-bottom));
+  }
+  .toast {
+    bottom: calc(90px + env(safe-area-inset-bottom));
+    font-size: 13px;
+  }
+  .logout {
+    padding: 6px;
+  }
+  .wallet-link,
+  .playing {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .bar:has(.playing) {
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+  .playing {
+    order: 5;
+    width: 100%;
+    justify-content: center;
+    background: #27223a;
+  }
+}
+@media (max-width: 760px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
   }
-  aside {
-    display: grid;
-    grid-template-columns: 1fr;
+  .auth:has(.auth-art) {
+    flex-direction: column;
+    justify-content: flex-start;
   }
-  nav {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 14px;
+  .auth-art {
+    flex: none;
+    height: clamp(146px, 26svh, 240px);
+    padding: 26px;
+    background-position: 70% 55%;
+    justify-content: end;
   }
-  .wallet-link {
-    padding: 7px 10px;
-    gap: 6px;
+  .auth-art .brand {
+    font-size: 23px;
   }
-  .wallet-link small {
+  .art-caption {
     display: none;
   }
-  .wallet-link strong {
-    font-size: 16px;
+  .auth main {
+    width: min(450px, 100%);
+    padding: 28px 24px;
   }
-  .heading button,
+  .auth form {
+    margin: 24px 0;
+    gap: 15px;
+  }
+  .scene {
+    align-items: start;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    justify-content: center;
+  }
+  .scene p {
+    font-size: 14px;
+    max-width: 245px;
+  }
+  .scene:before {
+    left: 0;
+    background-position: 18% center;
+  }
+  .scene:after {
+    background: linear-gradient(90deg, #191238ed 0%, #1d163bd1 33%, transparent 93%);
+  }
+  #add-pc {
+    align-self: start;
+    padding: 9px 14px;
+  }
+  .toolbar {
+    margin: 20px 0 16px;
+  }
   .filters button {
-    font-size: 13px;
-    padding: 8px 10px;
-  }
-  .legend {
-    gap: 10px 16px;
+    padding: 9px 17px;
   }
   .panel {
-    padding: 17px;
-  }
-  .actions button {
-    font-size: 13px;
-  }
-  .pc .row {
-    margin-bottom: 4px;
+    padding: 20px;
   }
 }
-@media (max-width: 380px) {
-  nav {
-    font-size: 12px;
-    gap: 5px;
-  }
-  .heading {
+@media (max-width: 560px) {
+  .bar .brand {
+    font-size: 16px;
     gap: 6px;
   }
-  .heading h1 {
-    font-size: 26px;
+  .bar,
+  .wrap {
+    width: 92%;
+  }
+  .bar {
+    gap: 6px;
+    min-height: 64px;
+  }
+  .wrap {
+    padding-top: 16px;
+  }
+  .wallet-link {
+    gap: 6px;
+    padding: 7px 9px;
+  }
+  .wallet-link svg:first-child {
+    display: none;
+  }
+  .scene {
+    min-height: 150px;
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .scene h1 {
+    font-size: 23px;
+    margin: 10px 0 4px;
+  }
+  .scene p {
+    font-size: 12px;
+    max-width: 175px;
+  }
+  .scene:before {
+    background-position: 25% center;
+  }
+  .scene:after {
+    background: linear-gradient(90deg, #191238f5 0%, #211942c9 37%, transparent 90%);
+  }
+  .online {
+    font-size: 11px;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 0;
+    gap: 8px;
+  }
+  .filters button {
+    flex: 1;
+    padding: 9px 6px;
+  }
+  .toggle {
+    font-size: 13px;
+    justify-self: start;
+  }
+  .zone-name div {
+    gap: 7px;
+  }
+  .zone-name h2 {
+    font-size: 16px;
+  }
+  .zone-name b {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .zone-name {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .zone-name strong {
+    margin-left: 0;
+  }
+  .hardware {
+    font-size: 12px;
+  }
+  .grid {
+    margin-top: 16px;
+    gap: 10px;
+  }
+  .pc {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    padding: 16px;
+    gap: 14px;
+  }
+  .pc > svg {
+    top: 12px;
+    right: 12px;
   }
   .pc strong {
     font-size: 16px;
   }
-  .pc .row {
+  .pc-info {
     gap: 4px;
+  }
+  .machine {
+    zoom: 0.76;
+  }
+  .status {
+    font-size: 12px;
+  }
+  .rates {
+    grid-template-columns: 1fr;
+  }
+  .rates form {
+    flex-wrap: wrap;
+  }
+  .rates label {
+    min-width: 100px;
+  }
+  nav a {
+    font-size: 11px;
+  }
+  .actions button {
+    padding: 9px 11px;
+  }
+}
+@media (max-width: 360px) {
+  .bar .brand {
+    font-size: 14px;
+  }
+  .zone-name span {
+    display: grid;
+  }
+  .wallet-link {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .scene h1 {
+    font-size: 20px;
   }
 }

@@ -12,6 +12,10 @@ export default function Wallet({ data, admin, submit, pending }) {
       <h2>{admin ? 'Касса' : 'Кошелёк'}</h2>
       {!admin && (
         <>
+          <div className="credit">
+            <span>Доступно для игры</span>
+            <strong>{data.balance.total - data.balance.reserved} ₸</strong>
+          </div>
           <div className="row">
             <span>Баланс</span>
             <strong>{data.balance.total} ₸</strong>
@@ -40,6 +44,7 @@ export default function Wallet({ data, admin, submit, pending }) {
         </>
       )}
       {admin && !data.payments.length && <p className="muted">Новых заявок нет.</p>}
+      {!admin && data.payments.length > 0 && <h3>Заявки на пополнение</h3>}
       {data.payments.map((p) => (
         <article key={p.id}>
           <div className="row">

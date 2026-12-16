@@ -1,9 +1,13 @@
+import { History as HistoryIcon } from 'lucide-react'
 export default function History({ data, admin, page, setPage }) {
   return (
     <section id="history" className="panel">
       <h2>История игр</h2>
       {!data.history.length ? (
-        <p className="muted">Здесь появятся завершённые игры и отменённые брони.</p>
+        <div className="empty">
+          <HistoryIcon />
+          <p>Здесь появятся завершённые игры и отменённые брони.</p>
+        </div>
       ) : (
         <div className="scroll">
           <table>

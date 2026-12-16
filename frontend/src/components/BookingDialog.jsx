@@ -1,16 +1,28 @@
+import { Link } from 'react-router'
 import { useState } from 'react'
 import Modal from './Modal'
 import { conflicts, date, quote, stationStatus } from '../utils/club'
 
-export default function BookingDialog({ pc, now, admin, edit, submit, pending, ...modal }) {
+export default function BookingDialog({
+  pc,
+  now,
+  admin,
+  edit,
+  submit,
+  pending,
+  available,
+  ...modal
+}) {
   const [later, setLater] = useState(stationStatus(pc, now) !== 'free')
   const [start, setStart] = useState('')
   const [minutes, setMinutes] = useState(60)
   const startTime = later ? Date.parse(start + '+05:00') : now
   const conflict = conflicts(pc.slots, startTime, minutes)
 
+  const lowBalance = !admin && quote(pc.rate, minutes) > available
   function reserve(event) {
     event.preventDefault()
+    if (lowBalance || conflict) return
     const fields = new FormData(event.currentTarget)
     submit(
       '/bookings',
@@ -93,9 +105,15 @@ export default function BookingDialog({ pc, now, admin, edit, submit, pending, .
           <small>
             Списание за каждую начатую минуту игры. При отмене до старта резерв возвращается.
           </small>
-          <button id="submit-booking" disabled={pending || conflict}>
-            {conflict ? 'Интервал занят' : later ? 'Забронировать' : 'Начать игру'}
-          </button>
+          {lowBalance ? (
+            <Link className="fund" to="/wallet">
+              Не хватает {quote(pc.rate, minutes) - available} ₸ · Пополнить →
+            </Link>
+          ) : (
+            <button id="submit-booking" disabled={pending || conflict}>
+              {conflict ? 'Интервал занят' : later ? 'Забронировать' : 'Начать игру'}
+            </button>
+          )}
         </form>
       )}
       {admin && (
