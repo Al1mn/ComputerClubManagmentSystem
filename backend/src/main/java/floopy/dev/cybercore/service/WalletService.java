@@ -1,5 +1,6 @@
 package floopy.dev.cybercore.service;
 
+import floopy.dev.cybercore.dto.Balance;
 import floopy.dev.cybercore.exception.ClubException;
 import floopy.dev.cybercore.model.Account;
 import floopy.dev.cybercore.model.Booking;
@@ -15,10 +16,6 @@ import static floopy.dev.cybercore.exception.ClubException.require;
 @Service
 @Transactional
 public class WalletService {
-    public record Balance(long total, long reserved) {
-        public long available() { return total - reserved; }
-    }
-
     private final AccountRepository accounts;
     private final BookingRepository bookings;
     private final TopUpRepository topUps;

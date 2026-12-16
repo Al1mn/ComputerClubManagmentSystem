@@ -3,10 +3,7 @@ package floopy.dev.cybercore.service;
 import floopy.dev.cybercore.dto.Registration;
 import floopy.dev.cybercore.model.Account;
 import floopy.dev.cybercore.repository.AccountRepository;
-import jakarta.validation.Validator;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Bean;
+import floopy.dev.cybercore.exception.ClubException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -28,18 +25,14 @@ public class AccountService {
         accounts.saveAndFlush(new Account(input.email(), input.name(), encoder.encode(input.password()), role));
     }
 
-    @Bean
-    ApplicationRunner bootstrapAdmin(@Value("${club.admin.email}") String email,
-                                     @Value("${club.admin.password}") String password, Validator validator) {
-        return args -> {
-            if (email.isBlank() && password.isBlank()) return;
-            var input = new Registration("Администратор", email, password);
-            if (!validator.validate(input).isEmpty()) {
-                throw new IllegalStateException("Проверьте ADMIN_EMAIL и ADMIN_PASSWORD");
-            }
-            accounts.findByEmail(Account.normalize(email)).ifPresentOrElse(existing -> {
-                if (!existing.isAdmin()) throw new IllegalStateException("ADMIN_EMAIL уже занят клиентом");
-            }, () -> create(input, Account.Role.ADMIN));
-        };
+    public Account find(String email) {
+        return accounts.findByEmail(Account.normalize(email))
+                .orElseThrow(() -> new ClubException("Аккаунт не найден."));
+    }
+
+    public void bootstrapAdmin(Registration input) {
+        accounts.findByEmail(Account.normalize(input.email())).ifPresentOrElse(existing -> {
+            if (!existing.isAdmin()) throw new IllegalStateException("ADMIN_EMAIL уже занят клиентом");
+        }, () -> create(input, Account.Role.ADMIN));
     }
 }

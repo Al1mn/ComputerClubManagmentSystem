@@ -4,7 +4,10 @@ import floopy.dev.cybercore.config.ClubClock;
 import floopy.dev.cybercore.model.Account;
 import floopy.dev.cybercore.model.Booking;
 import floopy.dev.cybercore.model.TopUp;
-import floopy.dev.cybercore.model.Zone;
+import floopy.dev.cybercore.dto.DashboardResponse;
+import floopy.dev.cybercore.dto.DashboardResponse.*;
+import floopy.dev.cybercore.dto.FloorResponse;
+import floopy.dev.cybercore.dto.FloorResponse.*;
 import floopy.dev.cybercore.repository.BookingRepository;
 import floopy.dev.cybercore.repository.ComputerRepository;
 import floopy.dev.cybercore.repository.TopUpRepository;
@@ -21,16 +24,6 @@ import org.springframework.transaction.annotation.*;
 public class DashboardService {
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("dd.MM · HH:mm").withZone(ClubClock.ZONE);
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm").withZone(ClubClock.ZONE);
-
-    public record Interval(long start, long end, boolean active) {}
-    public record Station(long id, String code, String zone, long zoneId, int rate, String hardware,
-                   boolean maintenance, List<Interval> slots) {}
-    public record Floor(long now, List<Station> stations) {}
-    public record Game(long id, String pc, String customer, String time, String state,
-                boolean active, boolean canStart, int amount, long deadline) {}
-    public record Payment(long id, String customer, String time, String state, int amount) {}
-    public record Dashboard(List<Game> games, List<Game> history, List<Payment> payments, List<Zone> zones,
-                     WalletService.Balance balance, boolean pending, boolean more) {}
 
     private final ComputerRepository computers;
     private final BookingRepository bookings;
@@ -49,26 +42,28 @@ public class DashboardService {
         this.clock = clock;
     }
 
-    public Floor floor() {
+    public FloorResponse floor() {
         Map<Long, List<Interval>> slots = new HashMap<>();
         for (var b : bookings.occupancy()) {
             slots.computeIfAbsent(b.getComputerId(), k -> new ArrayList<>())
                     .add(new Interval(b.getStartTime().toEpochMilli(), b.getEndTime().toEpochMilli(), b.getStartedAt() != null));
         }
-        return new Floor(clock.millis(), computers.findAllByOrderByCode().stream().map(pc ->
+        return new FloorResponse(clock.millis(), computers.findAllByOrderByCode().stream().map(pc ->
                 new Station(pc.getId(), pc.getCode(), pc.getZone().getName(), pc.getZone().getId(), pc.getZone().getHourlyRate(),
                         pc.getHardware(), pc.isMaintenance(), slots.getOrDefault(pc.getId(), List.of()))).toList());
     }
 
-    public Dashboard dashboard(Account viewer, int page) {
+    public DashboardResponse dashboard(Account viewer, int page) {
         var admin = viewer.isAdmin();
         var games = admin ? bookings.upcoming() : bookings.upcomingFor(viewer.getId());
         var payments = admin ? topUps.findByApprovedIsNullOrderByRequestedAt()
                 : topUps.findTop20ByCustomerIdOrderByRequestedAtDesc(viewer.getId());
         var history = bookings.history(admin, viewer.getId(), PageRequest.of(page, 10));
-        return new Dashboard(games.stream().map(this::game).toList(),
+        return new DashboardResponse(games.stream().map(this::game).toList(),
                 history.stream().map(this::game).toList(), payments.stream().map(this::payment).toList(),
-                zones.findAllByOrderById(), admin ? null : wallet.balance(viewer.getId()),
+                zones.findAllByOrderById().stream()
+                        .map(z -> new Rate(z.getId(), z.getName(), z.getHourlyRate())).toList(),
+                admin ? null : wallet.balance(viewer.getId()),
                 payments.stream().anyMatch(p -> p.getApproved() == null), history.hasNext());
     }
 

@@ -13,15 +13,22 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        return http.authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/login", "/register", "/app.css", "/logo.svg", "/error").permitAll()
-                    .requestMatchers("/admin/**").hasRole("ADMIN")
-                    .requestMatchers("/customer/**").hasRole("CUSTOMER")
-                    .anyRequest().authenticated())
-                .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
-                .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
-                .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
-                        "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")))
+        return http
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/session", "/api/register", "/api/login", "/error").permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().denyAll())
+                .requestCache(cache -> cache.disable())
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint((req, res, ex) -> res.setStatus(401))
+                        .accessDeniedHandler((req, res, ex) -> res.setStatus(403)))
+                .formLogin(login -> login.loginProcessingUrl("/api/login")
+                        .successHandler((req, res, auth) -> res.setStatus(204))
+                        .failureHandler((req, res, ex) -> res.setStatus(401)))
+                .logout(logout -> logout.logoutUrl("/api/logout")
+                        .logoutSuccessHandler((req, res, auth) -> res.setStatus(204)))
                 .build();
     }
 
