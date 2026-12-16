@@ -1,0 +1,58 @@
+name: cybercore
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cybercore
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the PostgreSQL administrator password}
+      DB_PASSWORD: ${DB_PASSWORD:?Set the application database password}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cybercore", "-d", "cybercore"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    networks: [storage]
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
+      DB_URL: jdbc:postgresql://db:5432/cybercore
+      DB_USER: cybercore
+      DB_PASSWORD: ${DB_PASSWORD:?Set the application database password}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    networks: [storage, web]
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DOMAIN: ${DOMAIN:?Set the public domain name}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+      - caddy_config:/config
+    networks: [web]
+
+networks:
+  storage:
+    internal: true
+  web:
+
+volumes:
+  pgdata:
+  certificates:
+  caddy_config:

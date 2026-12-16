@@ -51,3 +51,19 @@ jobs:
         env:
           DB_USER: cybercore
           DB_PASSWORD: ci_only
+
+  deployment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DOMAIN: localhost
+      POSTGRES_PASSWORD: ephemeral-postgres
+      DB_PASSWORD: ephemeral-app
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - run: sh deploy/smoke.sh
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down
