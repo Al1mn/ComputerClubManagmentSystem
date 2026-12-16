@@ -43,4 +43,18 @@ class AuthTests {
         mvc.perform(post("/admin/computers").with(user("player").roles("CUSTOMER")).with(csrf()))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void rendersBothDashboardsAndAnonymousFloorData() throws Exception {
+        for (var role : Account.Role.values()) {
+            var account = accounts.save(new Account(role + "@test.org", "User", "unused", role));
+            var login = user(account.email).roles(role.name());
+            mvc.perform(get("/").with(login)).andExpect(status().isOk())
+                    .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                            account.isAdmin() ? "Касса" : "Кошелёк")));
+            mvc.perform(get("/api/floor").with(login)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.stations[0].code").value("PC-01"))
+                    .andExpect(jsonPath("$.stations[0].rate").value(600));
+        }
+    }
 }

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CyberCore · Зал</title>
+    <link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/app.css">
+    <script defer src="/webjars/react/18.3.1/umd/react.production.min.js"></script>
+    <script defer src="/webjars/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script defer src="/floor.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+    <a class="brand" href="/"><img src="/logo.svg" alt="">CyberCore</a>
+    <nav><a href="#hall">Зал</a><a href="#games">Брони</a><a href="#money" th:text="${admin ? 'Касса' : 'Кошелёк'}"></a>
+        <a href="#history">История</a><a th:if="${admin}" href="#rates">Тарифы</a></nav>
+    <span class="profile" th:text="${me.name}"></span>
+    <form method="post" th:action="@{/logout}"><button class="ghost">Выйти</button></form>
+</div></header>
+<main class="wrap">
+    <p class="notice ok" role="status" th:if="${success}" th:text="${success}"></p>
+    <p class="notice error" role="alert" th:if="${problem}" th:text="${problem}"></p>
+    <div class="heading" id="hall">
+        <div><small th:text="${admin ? 'УПРАВЛЕНИЕ КЛУБОМ' : 'ЛИЧНЫЙ КАБИНЕТ'}"></small><h1>Игровой зал</h1></div>
+        <button th:if="${admin}" id="add-pc">＋ Добавить ПК</button>
+        <a class="wallet-link" th:unless="${admin}" href="#money">
+            <small>Доступно</small><strong th:text="|${data.balance.available()} ₸|"></strong> <b>＋</b></a>
+    </div>
+    <div class="layout">
+        <section id="floor" aria-label="Карта зала"><p>Загрузка карты…</p></section>
+        <aside>
+            <section class="panel" id="games">
+                <h2 th:text="${admin ? 'Сессии и брони' : 'Мои брони'}"></h2>
+                <p class="muted" th:if="${data.games.empty}">Нет активных игр и броней. Выберите компьютер на карте зала.</p>
+                <article th:each="g : ${data.games}" th:attr="data-deadline=${g.deadline}">
+                    <div class="row"><strong th:text="${g.pc}"></strong><span class="tag" th:text="${g.state}"></span></div>
+                    <div th:if="${admin}" th:text="${g.customer}"></div>
+                    <div class="muted" th:text="${g.time}"></div>
+                    <div class="row"><span th:text="|Резерв ${g.amount} ₸|"></span><strong class="timer" th:if="${g.active}"></strong></div>
+                    <form class="actions" method="post" th:action="@{/bookings/{id}(id=${g.id})}">
+                        <button th:if="${g.active}" name="action" value="FINISH">Завершить</button>
+                        <th:block th:unless="${g.active}">
+                            <button th:if="${g.canStart}" name="action" value="START">Начать</button>
+                            <button class="ghost" name="action" value="CANCEL">Отменить</button>
+                        </th:block>
+                    </form>
+                </article>
+                <small>Время Алматы · На старт брони даётся 10 минут.</small>
+            </section>
+            <section class="panel" id="money">
+                <h2 th:text="${admin ? 'Касса' : 'Кошелёк'}"></h2>
+                <th:block th:unless="${admin}">
+                    <div class="row"><span>Баланс</span><strong th:text="|${data.balance.total} ₸|"></strong></div>
+                    <div class="row muted"><span>В резерве</span><span th:text="|${data.balance.reserved} ₸|"></span></div>
+                    <form th:unless="${data.pending}" class="stack" method="post" th:action="@{/customer/top-ups}">
+                        <label>Сумма, ₸<input type="number" name="amount" placeholder="1 000" min="1" max="1000000" required></label>
+                        <button>Пополнить на кассе</button>
+                    </form>
+                    <small>Средства поступят после подтверждения оплаты сотрудником.</small>
+                </th:block>
+                <p th:if="${admin and data.payments.empty}" class="muted">Новых заявок нет.</p>
+                <article th:each="p : ${data.payments}">
+                    <div class="row"><strong th:text="|${p.amount} ₸|"></strong><span th:text="${p.state}"></span></div>
+                    <small th:text="${p.time}"></small>
+                    <div th:if="${admin}" th:text="${p.customer}"></div>
+                    <form th:if="${admin}" class="actions" method="post" th:action="@{/admin/top-ups/{id}(id=${p.id})}">
+                        <button name="approve" value="true">Оплачено</button>
+                        <button class="ghost" name="approve" value="false">Отклонить</button>
+                    </form>
+                </article>
+            </section>
+        </aside>
+    </div>
+    <section id="history" class="panel">
+        <h2>История игр</h2>
+        <p th:if="${data.history.empty}" class="muted">Здесь появятся завершённые игры и отменённые брони.</p>
+        <div class="scroll" th:unless="${data.history.empty}">
+            <table><thead><tr><th>ПК</th><th th:if="${admin}">Клиент</th><th>Время</th><th>Статус</th><th>Списано</th></tr></thead>
+                <tbody><tr th:each="g : ${data.history}">
+                    <td th:text="${g.pc}"></td><td th:if="${admin}" th:text="${g.customer}"></td>
+                    <td th:text="${g.time}"></td><td th:text="${g.state}"></td><td th:text="|${g.amount} ₸|"></td>
+                </tr></tbody>
+            </table>
+        </div>
+        <div class="actions">
+            <a th:if="${page > 0}" th:href="|/?page=${page - 1}#history|">← Новее</a>
+            <a th:if="${data.more}" th:href="|/?page=${page + 1}#history|">Старее →</a>
+        </div>
+    </section>
+    <section th:if="${admin}" class="panel" id="rates">
+        <h2>Тарифы по зонам</h2>
+        <div class="rates">
+            <form th:each="z : ${data.zones}" method="post" th:action="@{/admin/zones/{id}(id=${z.id})}">
+                <label><span th:text="|${z.name} · ₸/час|"></span><input type="number" name="rate" th:value="${z.hourlyRate}" min="1" max="100000" required></label>
+                <button class="ghost">Сохранить</button>
+            </form>
+        </div>
+    </section>
+</main>
+<dialog id="reservation" class="panel">
+    <div class="row"><h2 id="station"></h2><button class="close ghost" aria-label="Закрыть">×</button></div>
+    <p id="spec" class="muted"></p>
+    <details id="schedule"><summary>Занятые интервалы</summary><div></div></details>
+    <form method="post" class="stack" th:action="@{/bookings}" id="booking">
+        <input type="hidden" name="computerId">
+        <label th:if="${admin}">Почта клиента<input type="email" name="email" required></label>
+        <label>Начало<select id="when"><option value="now">Сейчас</option><option value="later">Выбрать время</option></select></label>
+        <label id="start-label" hidden>Дата и время в Алматы<input type="datetime-local" name="start" disabled required></label>
+        <label>Длительность<select name="minutes">
+            <option th:each="m : ${#numbers.sequence(15,360,15)}" th:value="${m}" th:text="|${m} мин|" th:selected="${m == 60}"></option>
+        </select></label>
+        <div class="row"><span>В резерв</span><strong id="cost"></strong></div>
+        <small>Списание за каждую начатую минуту игры. При отмене до старта резерв возвращается.</small>
+        <button id="submit-booking">Начать игру</button>
+    </form>
+    <button th:if="${admin}" id="edit-pc" class="ghost">Настройки ПК</button>
+</dialog>
+<dialog th:if="${admin}" id="equipment" class="panel">
+    <div class="row"><h2>Оборудование</h2><button class="close ghost" aria-label="Закрыть">×</button></div>
+    <form method="post" class="stack" th:action="@{/admin/computers}">
+        <input type="hidden" name="id">
+        <label>Номер ПК<input name="code" maxlength="16" pattern="[A-Za-z0-9\-]+" placeholder="PC-17" required></label>
+        <label>Зона<select name="zoneId"><option th:each="z : ${data.zones}" th:value="${z.id}" th:text="${z.name}"></option></select></label>
+        <label>Комплектация<input name="hardware" maxlength="160" required></label>
+        <label class="check"><input type="checkbox" name="maintenance" value="true">На обслуживании</label>
+        <button>Сохранить</button>
+    </form>
+</dialog>
+</body>
+</html>
