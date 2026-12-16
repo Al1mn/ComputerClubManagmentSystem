@@ -21,6 +21,9 @@ class ClubTests {
     @Autowired WalletService wallet;
     @Autowired FloorService floor;
     @Autowired Clock clock;
+    @Autowired DashboardService dashboard;
+    @Autowired Bookings repository;
+    @Autowired SessionTimer timer;
 
     private Account gamer, staff, other;
     private Computer pc;
@@ -88,5 +91,28 @@ class ClubTests {
     @Test void maintenanceBlocksPlay() {
         floor.save(pc.id, pc.code, pc.zone.id, pc.hardware, true);
         assertThatThrownBy(() -> bookings.reserve(gamer, pc.id, null, 15)).hasMessageContaining("обслуживании");
+    }
+
+    @Test void timerSettlesExpiredGameAndReleasesStation() {
+        credit(gamer, 600);
+        var start = clock.instant().minusSeconds(7200);
+        var game = new Booking(gamer, pc, start, 60);
+        game.startedAt = start;
+        repository.saveAndFlush(game);
+        assertThat(dashboard.floor().stations().getFirst().slots()).hasSize(1);
+        timer.settle();
+        timer.settle();
+        assertThat(dashboard.floor().stations().getFirst().slots()).isEmpty();
+        assertThat(wallet.balance(gamer.id).total()).isZero();
+        assertThat(dashboard.dashboard(gamer, 0).history().getFirst().amount()).isEqualTo(600);
+    }
+
+    @Test void playerChecksInDuringGracePeriod() {
+        credit(gamer, 600);
+        var slot = repository.saveAndFlush(new Booking(gamer, pc, clock.instant().minusSeconds(35), 60));
+        bookings.change(gamer, slot.id, START);
+        assertThat(dashboard.floor().stations().getFirst().slots().getFirst().active()).isTrue();
+        assertThat(dashboard.dashboard(other, 0).games()).isEmpty();
+        assertThat(dashboard.dashboard(staff, 0).games()).hasSize(1);
     }
 }

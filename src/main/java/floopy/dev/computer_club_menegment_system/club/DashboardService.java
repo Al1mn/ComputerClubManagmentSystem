@@ -42,9 +42,9 @@ class DashboardService {
 
     Floor floor() {
         Map<Long, List<Interval>> slots = new HashMap<>();
-        for (var b : bookings.upcoming()) {
-            slots.computeIfAbsent(b.computer.id, k -> new ArrayList<>())
-                    .add(new Interval(b.startsAt.toEpochMilli(), b.endsAt.toEpochMilli(), b.startedAt != null));
+        for (var b : bookings.occupancy()) {
+            slots.computeIfAbsent(b.getComputerId(), k -> new ArrayList<>())
+                    .add(new Interval(b.getStartTime().toEpochMilli(), b.getEndTime().toEpochMilli(), b.getStartedAt() != null));
         }
         return new Floor(clock.millis(), computers.findAllByOrderByCode().stream().map(pc ->
                 new Station(pc.id, pc.code, pc.zone.name, pc.zone.id, pc.zone.hourlyRate,
@@ -60,7 +60,7 @@ class DashboardService {
         return new Dashboard(games.stream().map(this::game).toList(),
                 history.stream().map(this::game).toList(), payments.stream().map(this::payment).toList(),
                 zones.findAllByOrderById(), admin ? null : wallet.balance(viewer.id),
-                payments.stream().anyMatch(p -> p.approved == null), history.size() == 10);
+                payments.stream().anyMatch(p -> p.approved == null), history.hasNext());
     }
 
     private Game game(Booking b) {

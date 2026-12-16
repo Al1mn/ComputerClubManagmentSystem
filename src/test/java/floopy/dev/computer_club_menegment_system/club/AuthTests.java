@@ -45,7 +45,7 @@ class AuthTests {
     }
 
     @Test
-    void rendersBothDashboardsAndAnonymousFloorData() throws Exception {
+    void rendersBothDashboardsAndPublicStationDetails() throws Exception {
         for (var role : Account.Role.values()) {
             var account = accounts.save(new Account(role + "@test.org", "User", "unused", role));
             var login = user(account.email).roles(role.name());

@@ -4,6 +4,8 @@ import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.*;
 
 interface Zones extends JpaRepository<Zone, Long> {
@@ -41,6 +43,17 @@ interface Bookings extends JpaRepository<Booking, Long> {
     @Query("select b from Booking b where " + OPEN + " order by b.startsAt")
     List<Booking> upcoming();
 
+    interface Occupancy {
+        Long getComputerId();
+        Instant getStartTime();
+        Instant getEndTime();
+        Instant getStartedAt();
+    }
+
+    @Query("select b.computer.id as computerId, b.startsAt as startTime, b.endsAt as endTime, " +
+            "b.startedAt as startedAt from Booking b where " + OPEN + " order by b.startsAt")
+    List<Occupancy> occupancy();
+
     @EntityGraph(attributePaths = {"computer.zone", "customer"})
     @Query("select b from Booking b where " + OPEN + " and b.customer.id = :customer order by b.startsAt")
     List<Booking> upcomingFor(long customer);
@@ -51,7 +64,7 @@ interface Bookings extends JpaRepository<Booking, Long> {
     @EntityGraph(attributePaths = {"computer.zone", "customer"})
     @Query("select b from Booking b where (b.finishedAt is not null or b.cancelledAt is not null) " +
             "and (:admin = true or b.customer.id = :customer) order by coalesce(b.finishedAt,b.cancelledAt) desc")
-    List<Booking> history(boolean admin, long customer, org.springframework.data.domain.Pageable page);
+    Slice<Booking> history(boolean admin, long customer, Pageable page);
 }
 
 interface TopUps extends JpaRepository<TopUp, Long> {

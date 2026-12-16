@@ -34,7 +34,7 @@ class Booking {
 
     // Round up only once per session, first to minutes, then to whole tenge.
     static int price(int rate, Duration elapsed) {
-        long minutes = Math.max(1, Math.ceilDiv(elapsed.toMillis(), 60_000L));
+        long minutes = Math.max(1, Math.ceilDiv(elapsed.toNanos(), 60_000_000_000L));
         return Math.toIntExact(Math.ceilDiv(rate * minutes, 60L));
     }
 
