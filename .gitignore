@@ -33,3 +33,9 @@ build/
 .vscode/
 
 
+
+# Local environment
+.env
+.env.*
+!.env.example
+.DS_Store
