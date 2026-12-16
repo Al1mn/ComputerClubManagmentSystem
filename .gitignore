@@ -39,3 +39,9 @@ build/
 .env.*
 !.env.example
 .DS_Store
+
+# Frontend
+node_modules/
+dist/
+coverage/
+*.local

@@ -22,6 +22,7 @@ PostgreSQL, Thymeleaf и React.
 2. Для новой установки создайте базы от имени их будущего владельца.
 
    ```sh
+   cd backend
    createdb cybercore
    createdb cybercore_test
    ```
@@ -70,7 +71,7 @@ Spring MVC принимает формы с CSRF-токенами. Сервис�
 Интервалы занятости на карте не содержат данных клиентов. Секции бронирований,
 истории и кошелька обновляются каждые десять секунд.
 
-[Миграции Flyway](src/main/resources/db/migration) создают схему и начальный зал.
+[Миграции Flyway](backend/src/main/resources/db/migration) создают схему и начальный зал.
 Hibernate при запуске проверяет соответствие сущностей схеме.
 
 ```mermaid
@@ -154,7 +155,7 @@ erDiagram
 
 ```sh
 ./mvnw clean verify
-java -jar target/computer-club-menegment-system-0.0.1-SNAPSHOT.jar
+java -jar target/cybercore-backend-0.0.1-SNAPSHOT.jar
 ```
 
 Тесты используют отдельную базу `cybercore_test` с исходными тарифами.

@@ -29,6 +29,7 @@ jobs:
           java-version: '27'
           cache: maven
       - run: ./mvnw -B clean verify
+        working-directory: backend
         env:
           DB_USER: cybercore
           DB_PASSWORD: ci_only
