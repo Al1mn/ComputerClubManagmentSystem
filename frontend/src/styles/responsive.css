@@ -1,0 +1,105 @@
+@media (max-width: 1080px) {
+  .layout {
+    gap: 18px;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pc {
+    padding: 14px;
+  }
+  .bar,
+  nav {
+    gap: 14px;
+  }
+  nav {
+    padding: 0;
+  }
+}
+@media (max-width: 850px) {
+  .layout {
+    display: block;
+  }
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  aside {
+    grid-template-columns: 1fr 1fr;
+  }
+  .profile {
+    display: none;
+  }
+  .bar {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 14px 0;
+  }
+  .heading {
+    padding: 22px 0;
+  }
+  .filters {
+    gap: 6px;
+  }
+}
+@media (max-width: 710px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .wallet-link {
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .wallet-link small {
+    display: none;
+  }
+  .wallet-link strong {
+    font-size: 16px;
+  }
+  .heading button,
+  .filters button {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .legend {
+    gap: 10px 16px;
+  }
+  .panel {
+    padding: 17px;
+  }
+  .actions button {
+    font-size: 13px;
+  }
+  .pc .row {
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 380px) {
+  nav {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .heading {
+    gap: 6px;
+  }
+  .heading h1 {
+    font-size: 26px;
+  }
+  .pc strong {
+    font-size: 16px;
+  }
+  .pc .row {
+    gap: 4px;
+  }
+}

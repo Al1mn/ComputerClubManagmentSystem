@@ -1,0 +1,23 @@
+{
+  "name": "cybercore-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "format": "prettier --write src test vite.config.js index.html",
+    "check": "prettier --check src test vite.config.js index.html"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4"
+  }
+}

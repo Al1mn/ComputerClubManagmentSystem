@@ -1,0 +1,45 @@
+#history,
+#rates {
+  margin: 24px 0;
+}
+#history {
+  clear: both;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  border-collapse: collapse;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  padding: 12px;
+}
+th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.rates {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.rates form,
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+}
+.rates label {
+  flex: 1;
+}
+.check {
+  align-items: center;
+}
+.check input {
+  width: auto;
+}
