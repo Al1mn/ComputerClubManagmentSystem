@@ -34,8 +34,8 @@ compose() {
 
 check() {
   for attempt in {1..45}; do
-    if compose exec -T web wget -qO- http://web:80/api/session | grep -q '"csrfToken"'; then
-      compose exec -T web wget -qO- http://web:80/bookings | grep -q 'id="root"'
+    if compose exec -T web wget -T 5 -qO- http://web:80/api/session </dev/null | grep -q '"csrfToken"'; then
+      compose exec -T web wget -T 5 -qO- http://web:80/bookings </dev/null | grep -q 'id="root"'
       echo 'Интерфейс и API доступны внутри Docker.'
       return
     fi
@@ -52,7 +52,10 @@ if ! command -v docker >/dev/null; then
   exit 1
 fi
 docker_cmd=(docker)
-if ! docker info >/dev/null 2>&1; then docker_cmd=(sudo docker); fi
+if ! docker info >/dev/null 2>&1; then
+  sudo -v
+  docker_cmd=(sudo docker)
+fi
 compose config --quiet
 case ${1:-start} in
   start)
