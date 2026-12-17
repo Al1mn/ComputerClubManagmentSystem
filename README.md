@@ -8,6 +8,8 @@
 
 [Развёртывание на VPS с доменом и HTTPS](deploy/README.md)
 
+[Автодеплой на Ubuntu после успешных проверок](deploy/auto/README.md)
+
 ## Экраны
 
 | Адрес | Возможности |
@@ -256,7 +258,7 @@ npm run preview
 Просмотр сборки доступен по адресу [127.0.0.1:4173](http://127.0.0.1:4173)
 при запущенном API. Для VPS используйте [Docker Compose и Caddy](deploy/README.md).
 
-[GitHub Actions](.github/workflows/verify.yml) запускает три независимых задания
+[GitHub Actions](.github/workflows/verify.yml) запускает три независимых проверки
 на push и pull request. Бэкенд проверяется с контейнером PostgreSQL, фронтенд
 проходит проверку форматирования, тесты и сборку Vite. В третьем задании
 поднимается весь стек, проверяются HTTPS, доступность приложения, API и миграции.

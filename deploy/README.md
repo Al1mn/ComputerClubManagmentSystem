@@ -127,5 +127,4 @@ docker compose logs --tail=60 api web
 `docker compose stop`. Не удаляйте тома `pgdata`, `certificates` и `caddy_config`.
 
 [GitHub Actions](../.github/workflows/verify.yml) проверяет сборку и запускает
-[тест контейнеров](smoke.sh) с локальным сертификатом. Публикация на VPS
-остаётся отдельной операцией. Ключи SSH и пароли сервера в CI не передаются.
+[тест контейнеров](smoke.sh) с локальным сертификатом. Для сервера с Cloudflare Tunnel доступен [автодеплой](auto/README.md). Ключи SSH и пароли сервера в CI не передаются.

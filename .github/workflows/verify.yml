@@ -61,6 +61,7 @@ jobs:
       DB_PASSWORD: ephemeral-app
     steps:
       - uses: actions/checkout@v4
+      - run: bash -n deploy/auto/update.sh && bash -n deploy/auto/install.sh
       - run: docker compose up --build -d
       - run: sh deploy/smoke.sh
       - run: bash deploy/test-tunnel.sh
@@ -68,3 +69,29 @@ jobs:
         run: docker compose logs --tail=100
       - if: always()
         run: docker compose down
+
+  publish:
+    name: Publish tested commit for Ubuntu
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [frontend, backend, deployment]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: cybercore-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Advance production only for the latest main
+        run: |
+          set -euo pipefail
+          latest=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "A newer main exists. Skipping this run."
+            exit 0
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/deploy/production"
+          echo "Approved for Ubuntu: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
