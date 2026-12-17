@@ -1,0 +1,29 @@
+# Merge with compose.yaml. Cloudflare terminates HTTPS at the edge.
+services:
+  web:
+    environment:
+      DOMAIN: ":80"
+    ports: !reset []
+    networks: [edge]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    depends_on: [web]
+    user: "${TUNNEL_UID:-1000}:${TUNNEL_GID:-1000}"
+    command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/tunnel-token"]
+    volumes:
+      - type: bind
+        source: ./.tunnel-token
+        target: /run/secrets/tunnel-token
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [edge]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  edge:

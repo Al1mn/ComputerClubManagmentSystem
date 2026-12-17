@@ -45,3 +45,6 @@ node_modules/
 dist/
 coverage/
 *.local
+
+# Cloudflare Tunnel credentials
+.tunnel-token*

@@ -63,6 +63,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose up --build -d
       - run: sh deploy/smoke.sh
+      - run: bash deploy/test-tunnel.sh
       - if: failure()
         run: docker compose logs --tail=100
       - if: always()
