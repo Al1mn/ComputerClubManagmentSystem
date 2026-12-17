@@ -4,6 +4,8 @@
 [Бэкенд](backend) на Spring Boot обрабатывает запросы и хранит данные в PostgreSQL.
 [Фронтенд](frontend) на React и Vite показывает карту зала, кабинет игрока и рабочее место администратора.
 
+[Ubuntu в UTM с Cloudflare Tunnel](deploy/CLOUDFLARE.md)
+
 [Развёртывание на VPS с доменом и HTTPS](deploy/README.md)
 
 ## Экраны

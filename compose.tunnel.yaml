@@ -7,7 +7,7 @@ services:
     networks: [edge]
 
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.12.1
     profiles: [tunnel]
     restart: unless-stopped
     depends_on: [web]
