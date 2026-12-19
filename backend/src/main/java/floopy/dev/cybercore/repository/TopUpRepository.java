@@ -7,6 +7,8 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.*;
 
 public interface TopUpRepository extends JpaRepository<TopUp, Long> {
+    boolean existsByCustomerIdAndApprovedIsNull(long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from TopUp t where t.id = :id")
     Optional<TopUp> lockById(long id);

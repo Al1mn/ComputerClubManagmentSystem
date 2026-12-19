@@ -20,7 +20,7 @@ public class DashboardController {
 
     @GetMapping("/dashboard")
     public DashboardResponse dashboard(Principal principal, @RequestParam(defaultValue = "0") int page) {
-        return dashboard.dashboard(accounts.find(principal.getName()), Math.clamp(page, 0, 100000));
+        return dashboard.dashboard(accounts.current(principal), Math.clamp(page, 0, 100000));
     }
 
     @GetMapping("/floor")

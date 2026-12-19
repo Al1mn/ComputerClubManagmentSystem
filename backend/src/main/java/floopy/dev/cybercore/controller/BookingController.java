@@ -23,7 +23,7 @@ public class BookingController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public void reserve(Principal principal, @Valid @RequestBody BookingRequest request) {
-        var actor = accounts.find(principal.getName());
+        var actor = accounts.current(principal);
         if (actor.isAdmin() && (request.email() == null || request.email().isBlank())) {
             throw new ClubException("Укажите почту клиента.");
         }
@@ -34,6 +34,6 @@ public class BookingController {
     @PostMapping("/{id}/{action}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void change(Principal principal, @PathVariable long id, @PathVariable BookingService.Action action) {
-        bookings.change(accounts.find(principal.getName()), id, action);
+        bookings.change(accounts.current(principal), id, action);
     }
 }

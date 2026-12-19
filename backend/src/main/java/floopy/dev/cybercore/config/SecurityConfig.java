@@ -12,8 +12,10 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, AccountRepository accounts) throws Exception {
         return http
+                .addFilterBefore(new AccountSessionFilter(accounts),
+                        org.springframework.security.web.access.intercept.AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/session", "/api/register", "/api/login", "/error").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
@@ -39,8 +41,8 @@ public class SecurityConfig {
 
     @Bean
     UserDetailsService users(AccountRepository accounts) {
-        return email -> accounts.findByEmail(Account.normalize(email))
-                .map(a -> User.withUsername(a.getEmail()).password(a.getPasswordHash()).roles(a.getRole().name()).build())
+        return email -> accounts.findByEmailAndDeletedAtIsNull(Account.normalize(email))
+                .map(AccountPrincipal::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Аккаунт не найден"));
     }
 }

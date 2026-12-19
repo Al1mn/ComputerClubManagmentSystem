@@ -25,12 +25,12 @@ public class WalletController {
     @PostMapping("/customer/top-ups")
     @ResponseStatus(HttpStatus.CREATED)
     public void request(Principal principal, @Valid @RequestBody TopUpRequest input) {
-        wallet.request(accounts.find(principal.getName()), input.amount());
+        wallet.request(accounts.current(principal), input.amount());
     }
 
     @PostMapping("/admin/top-ups/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void review(Principal principal, @PathVariable long id, @Valid @RequestBody Review input) {
-        wallet.review(accounts.find(principal.getName()), id, input.approve());
+        wallet.review(accounts.current(principal), id, input.approve());
     }
 }

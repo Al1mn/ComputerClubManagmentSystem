@@ -21,7 +21,7 @@ public class AuthController {
     @GetMapping("/session")
     public SessionResponse session(Principal principal, CsrfToken csrf) {
         if (principal == null) return new SessionResponse(csrf.getToken(), null);
-        var user = accounts.find(principal.getName());
+        var user = accounts.current(principal);
         return new SessionResponse(csrf.getToken(),
                 new SessionResponse.User(user.getName(), user.getEmail(), user.isAdmin()));
     }

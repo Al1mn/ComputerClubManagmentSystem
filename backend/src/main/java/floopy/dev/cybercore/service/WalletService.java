@@ -36,6 +36,7 @@ public class WalletService {
 
     public void request(Account customer, int amount) {
         require(!customer.isAdmin() && amount > 0 && amount <= 1_000_000, "Введите от 1 до 1 000 000 ₸.");
+        accounts.lockById(customer.getId()).orElseThrow(ClubException::missing);
         topUps.saveAndFlush(new TopUp(customer, amount, clock.instant()));
     }
 

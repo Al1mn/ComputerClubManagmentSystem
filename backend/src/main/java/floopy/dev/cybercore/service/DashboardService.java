@@ -1,6 +1,7 @@
 package floopy.dev.cybercore.service;
 
 import floopy.dev.cybercore.config.ClubClock;
+import floopy.dev.cybercore.dao.ChatDao;
 import floopy.dev.cybercore.model.Account;
 import floopy.dev.cybercore.model.Booking;
 import floopy.dev.cybercore.model.TopUp;
@@ -30,10 +31,12 @@ public class DashboardService {
     private final ZoneRepository zones;
     private final WalletService wallet;
     private final TopUpRepository topUps;
+    private final ChatDao chat;
     private final Clock clock;
 
     public DashboardService(ComputerRepository computers, BookingRepository bookings, ZoneRepository zones, WalletService wallet,
-                     TopUpRepository topUps, Clock clock) {
+                     TopUpRepository topUps, Clock clock, ChatDao chat) {
+        this.chat = chat;
         this.computers = computers;
         this.bookings = bookings;
         this.zones = zones;
@@ -64,7 +67,7 @@ public class DashboardService {
                 zones.findAllByOrderById().stream()
                         .map(z -> new Rate(z.getId(), z.getName(), z.getHourlyRate())).toList(),
                 admin ? null : wallet.balance(viewer.getId()),
-                payments.stream().anyMatch(p -> p.getApproved() == null), history.hasNext());
+                payments.stream().anyMatch(p -> p.getApproved() == null), history.hasNext(), chat.unread(viewer.getId(), admin));
     }
 
     private Game game(Booking b) {
@@ -75,7 +78,7 @@ public class DashboardService {
                 : active ? "В игре" : "Бронь";
         var deadline = active ? b.getEndsAt() : b.getStartsAt().plus(Booking.GRACE);
         var now = clock.instant();
-        return new Game(b.getId(), b.getComputer().getCode(), b.getCustomer().getEmail(),
+        return new Game(b.getId(), b.getComputer().getCode(), b.getCustomer().displayEmail(),
                 SHORT.format(start) + " – " + TIME.format(end), state, active,
                 !now.isBefore(b.getStartsAt()) && now.isBefore(deadline),
                 b.open() ? b.hold() : b.getCharge() == null ? 0 : b.getCharge(), deadline.toEpochMilli());
@@ -83,6 +86,6 @@ public class DashboardService {
 
     private Payment payment(TopUp t) {
         String state = t.getApproved() == null ? "Ждёт оплаты" : t.getApproved() ? "Зачислено" : "Отклонено";
-        return new Payment(t.getId(), t.getCustomer().getEmail(), SHORT.format(t.getRequestedAt()), state, t.getAmount());
+        return new Payment(t.getId(), t.getCustomer().displayEmail(), SHORT.format(t.getRequestedAt()), state, t.getAmount());
     }
 }

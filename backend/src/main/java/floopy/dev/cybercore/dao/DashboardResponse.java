@@ -3,7 +3,7 @@ package floopy.dev.cybercore.dao;
 import java.util.List;
 
 public record DashboardResponse(List<Game> games, List<Game> history, List<Payment> payments,
-                                List<Rate> zones, Balance balance, boolean pending, boolean more) {
+                                List<Rate> zones, Balance balance, boolean pending, boolean more, long unread) {
 
     public record Rate(long id, String name, int hourlyRate) {}
 

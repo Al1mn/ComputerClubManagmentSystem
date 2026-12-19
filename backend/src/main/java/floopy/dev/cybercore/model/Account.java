@@ -2,6 +2,7 @@ package floopy.dev.cybercore.model;
 
 import jakarta.persistence.*;
 import java.util.Locale;
+import java.time.Instant;
 
 @Entity
 @Table(name = "club_user")
@@ -15,6 +16,17 @@ public class Account {
     private String passwordHash;
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    private Instant deletedAt;
+
+    public void anonymize(Instant now) {
+        deletedAt = now;
+        email = "deleted-" + id;
+        name = "Удалённый игрок";
+        passwordHash = "!";
+    }
+
+    public String displayEmail() { return deletedAt == null ? email : name + " №" + id; }
 
     protected Account() {}
 
