@@ -1,6 +1,6 @@
 package floopy.dev.cybercore.controller;
 
-import floopy.dev.cybercore.dto.ComputerRequest;
+import floopy.dev.cybercore.dao.ComputerRequest;
 import floopy.dev.cybercore.service.FloorService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;

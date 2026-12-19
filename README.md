@@ -32,7 +32,7 @@ backend/
     CyberCoreApplication.java
     config/       Spring Security, часы клуба, создание администратора
     controller/   HTTP API для входа, бронирований, зала и кошелька
-    dto/          данные запросов и ответов
+    dao/          данные запросов и ответов
     exception/    ошибки бизнес-правил и обработка исключений API
     model/        сущности JPA и правила изменения их состояния
     repository/   интерфейсы Spring Data JPA и запросы

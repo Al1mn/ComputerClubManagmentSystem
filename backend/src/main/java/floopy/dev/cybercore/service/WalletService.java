@@ -1,6 +1,6 @@
 package floopy.dev.cybercore.service;
 
-import floopy.dev.cybercore.dto.Balance;
+import floopy.dev.cybercore.dao.Balance;
 import floopy.dev.cybercore.exception.ClubException;
 import floopy.dev.cybercore.model.Account;
 import floopy.dev.cybercore.model.Booking;

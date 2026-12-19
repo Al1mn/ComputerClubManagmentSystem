@@ -1,4 +1,4 @@
-package floopy.dev.cybercore.dto;
+package floopy.dev.cybercore.dao;
 
 import jakarta.validation.constraints.*;
 import java.nio.charset.StandardCharsets;

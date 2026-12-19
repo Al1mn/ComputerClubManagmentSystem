@@ -1,7 +1,7 @@
 package floopy.dev.cybercore.controller;
 
-import floopy.dev.cybercore.dto.DashboardResponse;
-import floopy.dev.cybercore.dto.FloorResponse;
+import floopy.dev.cybercore.dao.DashboardResponse;
+import floopy.dev.cybercore.dao.FloorResponse;
 import floopy.dev.cybercore.service.AccountService;
 import floopy.dev.cybercore.service.DashboardService;
 import java.security.Principal;

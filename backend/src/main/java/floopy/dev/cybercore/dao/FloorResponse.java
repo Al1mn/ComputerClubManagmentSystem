@@ -1,4 +1,4 @@
-package floopy.dev.cybercore.dto;
+package floopy.dev.cybercore.dao;
 
 import java.util.List;
 

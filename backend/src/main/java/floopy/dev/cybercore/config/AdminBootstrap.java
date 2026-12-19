@@ -1,6 +1,6 @@
 package floopy.dev.cybercore.config;
 
-import floopy.dev.cybercore.dto.Registration;
+import floopy.dev.cybercore.dao.Registration;
 import floopy.dev.cybercore.service.AccountService;
 import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Value;

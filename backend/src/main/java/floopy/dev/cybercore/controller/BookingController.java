@@ -1,6 +1,6 @@
 package floopy.dev.cybercore.controller;
 
-import floopy.dev.cybercore.dto.BookingRequest;
+import floopy.dev.cybercore.dao.BookingRequest;
 import floopy.dev.cybercore.exception.ClubException;
 import floopy.dev.cybercore.service.AccountService;
 import floopy.dev.cybercore.service.BookingService;

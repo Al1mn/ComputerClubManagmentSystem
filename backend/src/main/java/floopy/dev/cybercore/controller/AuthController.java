@@ -1,7 +1,7 @@
 package floopy.dev.cybercore.controller;
 
-import floopy.dev.cybercore.dto.Registration;
-import floopy.dev.cybercore.dto.SessionResponse;
+import floopy.dev.cybercore.dao.Registration;
+import floopy.dev.cybercore.dao.SessionResponse;
 import floopy.dev.cybercore.service.AccountService;
 import jakarta.validation.Valid;
 import java.security.Principal;

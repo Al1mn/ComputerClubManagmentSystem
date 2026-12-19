@@ -1,6 +1,6 @@
 package floopy.dev.cybercore.service;
 
-import floopy.dev.cybercore.dto.Registration;
+import floopy.dev.cybercore.dao.Registration;
 import floopy.dev.cybercore.model.Account;
 import floopy.dev.cybercore.repository.AccountRepository;
 import floopy.dev.cybercore.exception.ClubException;
