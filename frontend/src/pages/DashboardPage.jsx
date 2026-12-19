@@ -9,6 +9,8 @@ import Floor from '../components/Floor'
 import Games from '../components/Games'
 import Wallet from '../components/Wallet'
 import History from '../components/History'
+import UsersPage from './UsersPage'
+import ChatPage from './ChatPage'
 import Rates from '../components/Rates'
 import ComputerDialog from '../components/ComputerDialog'
 import BookingDialog from '../components/BookingDialog'
@@ -29,6 +31,7 @@ export default function DashboardPage({ user }) {
   useEffect(() => {
     setDialog(null)
     setProblem('')
+    if (location.pathname.startsWith('/chat')) setNotice('')
     window.scrollTo(0, 0)
   }, [location.key])
   useEffect(() => {
@@ -129,6 +132,11 @@ export default function DashboardPage({ user }) {
                 }
               />
               {admin && <Route path="/rates" element={<Rates zones={data.zones} {...actions} />} />}
+              {admin && <Route path="/users" element={<UsersPage notify={setNotice} />} />}
+              <Route
+                path={admin ? '/chat/:id?' : '/chat'}
+                element={<ChatPage admin={admin} onRead={reload} />}
+              />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             {dialog?.type === 'booking' && pc && (

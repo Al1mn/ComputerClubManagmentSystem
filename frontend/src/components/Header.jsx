@@ -9,6 +9,8 @@ import {
   Plus,
   Banknote,
   Clock3,
+  Users,
+  MessagesSquare,
 } from 'lucide-react'
 
 export default function Header({ user, logout, data, current }) {
@@ -24,7 +26,8 @@ export default function Header({ user, logout, data, current }) {
     ],
     ['/history', History, 'История'],
   ]
-  if (admin) items.push(['/rates', SlidersHorizontal, 'Тарифы'])
+  if (admin) items.push(['/rates', SlidersHorizontal, 'Тарифы'], ['/users', Users, 'Игроки'])
+  items.push(['/chat', MessagesSquare, 'Чат', data?.unread])
   return (
     <header>
       <div className="bar">
@@ -32,9 +35,9 @@ export default function Header({ user, logout, data, current }) {
           <img src="/logo.svg" alt="" />
           CyberCore
         </Link>
-        <nav aria-label="Разделы">
+        <nav className={admin ? 'staff-nav' : undefined} aria-label="Разделы">
           {items.map(([path, Icon, name, count]) => (
-            <NavLink key={path} to={path} end>
+            <NavLink key={path} to={path} end={path !== '/chat'}>
               <Icon size={19} aria-hidden="true" />
               {name}
               {count > 0 && <b>{count}</b>}

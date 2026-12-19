@@ -43,3 +43,7 @@ export function post(path, data) {
 
 export const getFloor = (signal) => request('/floor', { signal })
 export const getDashboard = (page, signal) => request('/dashboard?page=' + page, { signal })
+
+export const get = (path, signal) => request(path, { signal })
+export const deleteUser = (id) =>
+  request('/admin/users/' + id, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrfToken } })

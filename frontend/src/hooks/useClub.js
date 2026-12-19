@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { getDashboard, getFloor } from '../api/client'
 
 export function useClub(page) {
@@ -49,5 +49,6 @@ export function useClub(page) {
     }
   }, [page, revision])
 
-  return { floor, dashboard, now, error, reload: () => setRevision((r) => r + 1) }
+  const reload = useCallback(() => setRevision((r) => r + 1), [])
+  return { floor, dashboard, now, error, reload }
 }
